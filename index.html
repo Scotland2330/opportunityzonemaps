@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garvin Place OZ Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a site-selection exhibit for an investor or lender, calm and exact.
+   IDEA: a surveyor's aerial plate with an overlay sheet laid on top, at two scales.
+   PICTURE: the real aerial photo, commercial roofs lit, OZ lines drawn, vacant buildings ringed.
+   COLOUR and TYPE: deep sea ground, signal orange commercial, sky industrial, magenta vacant; Calibri (Carlito fallback).
+   LAYOUT: finding and figures on top, view switch, the plate full width, then the list. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b1726);--ink:light-dark(#10223a,#e8eef5);--mut:light-dark(#4a5a70,#9fb0c4);--card:light-dark(#fff,#12233a);--line:light-dark(#d5dde6,#22374f);--com:#ff7a1a;--ind:#5cc8ff;--vac:#ff2fa8;--you:#ff3d7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,Carlito,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;margin:0 0 6px}
+.lede{max-width:72ch;color:var(--mut);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:#0a2540;color:#fff}
+.top .lede{color:#b9cde3}
+.wrap{max-width:1240px;margin:0 auto}
+.seg{display:inline-flex;background:#132f50;border-radius:24px;padding:4px;margin-top:18px;flex-wrap:wrap}
+.seg button{font:700 16px Calibri,Carlito,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:20px;background:none;color:#cfe0f2;cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:#0a2540}
+.seg button:focus-visible{outline:3px solid var(--com);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.fig1{border-top:3px solid #3d5a7a;padding-top:8px}
+.fig1 b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.1}
+.fig1 span{font-size:14px;color:#b9cde3}
+.fig1.c{border-color:var(--com)}.fig1.i{border-color:var(--ind)}.fig1.v{border-color:var(--vac)}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top"><div class="wrap">
+<h1 id="ttl">Commercial buildings inside the Opportunity Zone around 1140 Garvin Place</h1>
+<p class="lede" id="sub"></p>
+<div class="seg" role="tablist" aria-label="Map extent">
+<button role="tab" id="v1" aria-selected="true">Around 1140 Garvin Pl</button>
+<button role="tab" id="v2" aria-selected="false">2 miles around KyCAD</button>
+</div>
+<div class="figs">
+<div class="fig1 c"><b id="f1">&nbsp;</b><span>commercial buildings in an OZ</span></div>
+<div class="fig1 i"><b id="f2">&nbsp;</b><span>industrial buildings in an OZ</span></div>
+<div class="fig1 v"><b id="f3">&nbsp;</b><span>buildings in an OZ flagged vacant</span></div>
+<div class="fig1"><b id="f4">&nbsp;</b><span>sq ft of commercial and industrial footprint</span></div>
+</div>
+</div></header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 auto 12px;max-width:1240px}
+.ctl button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctl button[aria-pressed=false]{opacity:.55}
+.ctl button.vo[aria-pressed=true]{background:var(--vac);color:#fff;border-color:var(--vac)}
+.ctl button.vo[aria-pressed=false]{opacity:1}
+.ctl button:focus-visible{outline:3px solid var(--com);outline-offset:2px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
+.plate{position:relative;max-width:1240px;margin:0 auto;border-radius:10px;overflow:hidden;background:#0a2540;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.vp{overflow:auto;-webkit-overflow-scrolling:touch;max-height:88vh}
+@media(max-width:700px){.vp{max-height:78vh}}
+.stage{position:relative;width:calc(100% * var(--z,1))}
+.stage svg{display:block;width:100%;height:auto}
+.zm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zm button{width:44px;height:44px;border-radius:8px;border:0;background:rgba(10,37,64,.92);color:#fff;font:700 22px Calibri,Carlito,sans-serif;cursor:pointer}
+.photo{filter:saturate(.35) brightness(.78) contrast(1.05)}
+.b{cursor:pointer}
+.res,.out{fill:#fff;fill-opacity:.04;stroke:#fff;stroke-opacity:.35}
+.com{fill:var(--com);fill-opacity:.85;stroke:#fff}
+.ind{fill:var(--ind);fill-opacity:.85;stroke:#fff}
+.oth{fill:#cfd8e3;fill-opacity:.7;stroke:#fff}
+.isv{stroke:var(--vac);stroke-opacity:1}
+.b.ghost{fill:#000;fill-opacity:0;stroke:none}
+.b.sel{stroke:#ffe16b;stroke-opacity:1;fill-opacity:1}
+.st{font:700 26px Calibri,Carlito,sans-serif;fill:#fff;paint-order:stroke;stroke:#0a2540;stroke-width:7px;stroke-linejoin:round;pointer-events:none}
+.ozl{font:700 26px Calibri,Carlito,sans-serif;fill:#ffe16b;paint-order:stroke;stroke:#0a2540;stroke-width:7px;stroke-linejoin:round;pointer-events:none}
+.call{position:absolute;z-index:2;transform:translate(-50%,calc(-100% - 14px));background:#fff;color:#10223a;border-radius:8px;padding:6px 10px;font:700 15px/1.25 Calibri,Carlito,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;display:none}
+.call::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.call small{display:block;font-weight:400;color:#4a5a70}
+.tip{position:absolute;left:12px;bottom:12px;max-width:min(340px,calc(100% - 24px));background:rgba(10,37,64,.95);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.4;display:none;z-index:3}
+.tip b{font-size:17px}.tip .x{position:absolute;right:4px;top:2px;background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.tip dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0}.tip dt{color:#9fb7d1}.tip dd{margin:0}
+.vt{display:inline-block;background:var(--vac);color:#fff;border-radius:10px;padding:0 8px;font-size:13px;font-weight:700}
+.lg{position:absolute;left:10px;top:10px;z-index:3;background:rgba(6,24,44,.92);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;max-width:calc(100% - 80px)}
+.lg i{display:inline-block;width:26px;height:0;border-top:6px solid;vertical-align:middle;margin-right:8px;border-radius:3px}
+.credit{font-size:13px;color:var(--mut);max-width:1240px;margin:8px auto 0}
+</style>
+<section class="band" style="padding-top:20px">
+<div class="ctl" role="group" aria-label="Map layers">
+<button id="tCom" aria-pressed="true"><span class="sw" style="background:var(--com)"></span>Commercial</button>
+<button id="tInd" aria-pressed="true"><span class="sw" style="background:var(--ind)"></span>Industrial</button>
+<button id="tVac" class="vo" aria-pressed="false"><span class="sw" style="border:3px solid var(--vac);background:#fff"></span>Vacant only</button>
+<button id="tRes" aria-pressed="false"><span class="sw" style="border:2px solid #8aa"></span>Other buildings</button>
+<button id="tOz" aria-pressed="true"><span class="sw" style="border:3px solid #e0c300;background:rgba(255,225,107,.25)"></span>OZ boundary</button>
+</div>
+<div class="plate" id="plate">
+<div class="lg" id="lg"></div>
+<div class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div class="vp" id="vp"><div class="stage" id="stage"><svg id="map" role="img" aria-label="Aerial photo with commercial, industrial and vacant buildings highlighted"></svg><div class="call" id="call"></div></div></div>
+<div class="tip" id="tip" role="status"></div>
+</div>
+<p class="credit" id="credit"></p>
+</section>
+
+<style>
+.list{max-width:1240px;margin:0 auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mut);font-weight:700}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:light-dark(#fff4ec,#1b2f48)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;color:#10223a;white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;align-items:center}
+.filters input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);flex:1 1 220px}
+.more{font:inherit;min-height:44px;padding:0 16px;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section class="band" style="padding-top:8px"><div class="list">
+<h2>Buildings in the Opportunity Zone</h2>
+<p class="lede">Commercial, industrial and vacant-flagged buildings, largest footprint first. Tap a row to find it on the aerial. "Vacant only" filters this list too.</p>
+<div class="filters"><input id="q" type="search" placeholder="Filter by address" aria-label="Filter buildings"><span id="cnt" style="color:var(--mut);font-size:14px"></span></div>
+<table class="stack"><thead><tr><th>Address</th><th>Use</th><th>Vacant</th><th>Tract</th><th class="n">Footprint sq ft</th></tr></thead><tbody id="rows"><tr><td colspan="5">Loading buildings...</td></tr></tbody></table>
+<button class="more" id="more" hidden>Show more</button>
+</div></section>
+
+<style>
+.notes{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;color:var(--mut);font-size:15px}
+.notes h3{color:var(--ink);font-size:18px;margin:0 0 4px}
+@media(max-width:800px){.notes{grid-template-columns:1fr}}
+</style>
+<section class="band" style="border-top:1px solid var(--line)"><div class="notes">
+<div><h3>How buildings were classified</h3><p>Each building footprint was matched to the Louisville Metro land use layer (LOJIC). "Commercial" and "Industrial" are the city's land use categories for the parcel under the building. That layer dates from 2013, so current use may differ; confirm with Jefferson County PVA before relying on a single property. Footprint is ground coverage, not total floor area.</p></div>
+<div><h3>What "vacant" means here</h3><p>A building is tagged vacant when a Louisville Metro property maintenance inspection recorded it as a "Vacant Structure" (data updated daily). It only covers buildings an inspector has visited, so many empty commercial spaces will not appear, and a "Closed" case can mean the problem was fixed. Treat the tag as a lead to check, not a confirmed vacancy.</p></div>
+<div><h3>Opportunity Zone status</h3><p>Tract 51, which holds 1140 Garvin Place, is on the 2018 Qualified Opportunity Zone list and on the list Treasury designated in November 2026, effective January 1, 2027. In the 2-mile view, yellow outlines are 2018 zones and green outlines are 2027 zones (most 2027 zones sit inside 2018 ones, so you see green inside yellow); tracts marked * are on the 2018 list only. Not tax advice: eligibility turns on Qualified Opportunity Fund rules.</p></div>
+</div></section>
+
+<script>
+{
+const svg=document.getElementById('map'),tip=document.getElementById('tip'),call=document.getElementById('call'),vp=document.getElementById('vp'),stage=document.getElementById('stage');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const V={
+ v1:{file:'map.json',img:'aerial.jpg',ttl:'Commercial buildings inside the Opportunity Zone around 1140 Garvin Place',
+  sub:'Limerick, Louisville, KY 40203. The property sits in Census Tract 51, a 2018 Opportunity Zone designated again for 2027 to 2036. Tap any building to see its address.',
+  credit:'Imagery: Esri World Imagery (Maxar, Earthstar Geographics). Footprints: OpenStreetMap contributors (from LOJIC). Vacancy: Louisville Metro property maintenance inspections. ',sw:4},
+ v2:{file:'map2.json',img:'aerial2.jpg',ttl:'Commercial buildings in Opportunity Zones within 2 miles of KyCAD',
+  sub:'Every commercial and industrial building inside a 2018 or 2027 Opportunity Zone within 2 miles of KyCAD at 1140 Garvin Place, plus any building in those zones that Metro inspectors flagged as vacant. Zoom in and tap a building for its address.',
+  credit:'Imagery: Esri World Imagery (Maxar, Earthstar Geographics). Footprints, land use and addresses: LOJIC. Vacancy: Louisville Metro property maintenance inspections. Only buildings inside an Opportunity Zone and inside the 2-mile circle are drawn.',sw:1.6}
+};
+let cur='v1',D=null,sel=null,z=1,shown=60;
+const st={com:true,ind:true,vac:false,res:false,oz:true};
+const kind=b=>b.lu==='COMMERCIAL'?'com':b.lu==='INDUSTRY'?'ind':(cur==='v2'?'oth':(b.tr?'res':'out'));
+const label=b=>b.nm||b.a||'No listed address';
+const useName=b=>b.lu==='COMMERCIAL'?'Commercial':b.lu==='INDUSTRY'?'Industrial':(b.lu0?b.lu0.charAt(0)+b.lu0.slice(1).toLowerCase():'Other');
+const tractName=b=>{if(!b.tr)return'Not in an OZ';const t=b.tr.slice(-6);const n=String(+t.slice(0,4))+(t.slice(-2)!=='00'?'.'+t.slice(-2):'');return'Tract '+n+(b.oz27?' (2018 and 2027)':' (2018 list only)')};
+function place(b){
+ if(!b){call.style.display='none';return}
+ const r=stage.getBoundingClientRect();
+ call.style.left=(b.c[0]/D.W*r.width)+'px';call.style.top=(b.c[1]/D.H*r.height)+'px';
+ call.innerHTML=esc(label(b))+(b.v?' <span class="vt">Vacant</span>':'')+`<small>${esc(useName(b))}, ${fmt(b.sf)} sq ft footprint</small>`;call.style.display='block';
+}
+function show(b,center){
+ sel=b;svg.querySelectorAll('.b.sel').forEach(e=>e.classList.remove('sel'));
+ const el=svg.querySelector(`[data-id="${b.id}"]`);if(el){el.classList.add('sel');el.parentNode.appendChild(el)}
+ if(center&&z>1){vp.scrollLeft=b.c[0]/D.W*vp.scrollWidth-vp.clientWidth/2;vp.scrollTop=b.c[1]/D.H*vp.scrollHeight-vp.clientHeight/2}
+ place(b);
+ tip.innerHTML=`<button class="x" aria-label="Close">×</button><b>${esc(label(b))}</b>${b.subj?' <span style="color:#ff8fb3">(KyCAD)</span>':''}
+ <dl><dt>Land use</dt><dd>${esc(useName(b))}</dd>${b.zn?`<dt>Zoning</dt><dd>${esc(b.zn)}</dd>`:''}<dt>Opportunity Zone</dt><dd>${esc(tractName(b))}</dd><dt>Footprint</dt><dd>about ${fmt(b.sf)} sq ft</dd>${b.pid?`<dt>Parcel</dt><dd>${esc(b.pid)}</dd>`:''}${b.v?`<dt>Vacant</dt><dd><span class="vt">Vacant structure</span> ${esc(b.v[0])}, inspected ${esc(b.v[1])}, case ${esc(b.v[2])}</dd>`:''}${b.nr?'<dt>Address note</dt><dd>This structure has no address of its own (often a rear building, garage or warehouse on a larger lot), so the nearest address on record is shown</dd>':''}</dl>`;
+ tip.style.display='block';tip.querySelector('.x').onclick=()=>{tip.style.display='none';call.style.display='none';el&&el.classList.remove('sel');sel=null};
+}
+function draw(){
+ const v=V[cur],W=D.W,H=D.H;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const s=cur==='v1'?1:1.5;let h='';
+ const t18=cur==='v1'?D.T.filter(t=>t.id==='21111005100'||t.id==='21111005000'):D.T.filter(t=>t.y===18),t27=cur==='v1'?[]:D.T.filter(t=>t.y===27);
+ const cen=p=>{const a=p.split(' ').map(q=>q.split(',').map(Number));let x=0,y=0;a.forEach(q=>{x+=q[0];y+=q[1]});return[x/a.length,y/a.length]};
+ h+=`<defs><mask id="m"><rect width="${W}" height="${H}" fill="#fff"/>${[...t18,...t27].map(t=>`<polygon points="${t.p}" fill="#000"/>`).join('')}</mask>
+ ${cur==='v2'?`<mask id="mc"><rect width="${W}" height="${H}" fill="#fff"/><ellipse cx="${D.S[0]}" cy="${D.S[1]}" rx="${D.R[0]}" ry="${D.R[1]}" fill="#000"/></mask>`:''}</defs>
+ <image class="photo" href="${v.img}" width="${W}" height="${H}"/>
+ <g id="gOz"><rect width="${W}" height="${H}" fill="#040f1d" fill-opacity=".72" mask="url(#m)"/>
+ ${t18.map(t=>`<polygon points="${t.p}" fill="#ffe16b" fill-opacity=".1"/>`).join('')}
+ ${t27.map(t=>`<polygon points="${t.p}" fill="#3ddc84" fill-opacity=".12"/>`).join('')}
+ ${t18.map(t=>`<polygon points="${t.p}" fill="none" stroke="#06182c" stroke-width="${13*s}" stroke-linejoin="round"/>`).join('')}
+ ${t18.map(t=>`<polygon points="${t.p}" fill="none" stroke="#ffe16b" stroke-width="${7*s}" stroke-linejoin="round"/>`).join('')}
+ ${t27.map(t=>`<polygon points="${t.p}" fill="none" stroke="#06182c" stroke-width="${6*s}" stroke-linejoin="round"/><polygon points="${t.p}" fill="none" stroke="#3ddc84" stroke-width="${3*s}" stroke-linejoin="round"/>`).join('')}
+ ${cur==='v2'?t18.map(t=>{const[x,y]=cen(t.p);const n=+t.id.slice(-6,-2)+(t.id.slice(-2)!=='00'?'.'+t.id.slice(-2):'');return`<text class="ozl" style="font-size:30px" x="${x}" y="${y}" text-anchor="middle">Tract ${n}</text>`}).join(''):`<text class="ozl" x="40" y="${H-40}">Opportunity Zone: Tract 51</text>`}</g>`;
+ if(cur==='v2')h+=`<rect width="${W}" height="${H}" fill="#000" fill-opacity=".45" mask="url(#mc)"/><ellipse cx="${D.S[0]}" cy="${D.S[1]}" rx="${D.R[0]}" ry="${D.R[1]}" fill="none" stroke="#fff" stroke-width="5"/><text class="ozl" style="fill:#fff;font-size:40px" x="${D.S[0]}" y="${D.S[1]-D.R[1]-14}" text-anchor="middle">2-mile radius</text>`;
+ const order={out:0,res:1,oth:2,ind:3,com:4};
+ const bs=[...D.B].sort((a,b)=>order[kind(a)]-order[kind(b)]||(a.v?1:0)-(b.v?1:0));
+ h+=bs.map(b=>{const k=kind(b);return`<polygon class="b ${k}${b.v?' isv':''}" data-k="${k}" data-v="${b.v?1:0}" data-id="${b.id}" stroke-width="${b.v?v.sw*2:v.sw*0.75}" points="${b.p}"/>`}).join('');
+ if(cur==='v1')h+=D.L.map(l=>`<text class="st" text-anchor="middle" transform="translate(${l.x} ${l.y}) rotate(${l.a})">${esc(l.n)}</text>`).join('');
+ const [sx,sy]=D.S,r=cur==='v1'?80:26,fz=cur==='v1'?26:34;
+ h+=`<g style="pointer-events:none"><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="#0a2540" stroke-width="${r/6}"/><circle cx="${sx}" cy="${sy}" r="${r}" fill="none" stroke="var(--you)" stroke-width="${r/11}"/>
+ <rect x="${sx-fz*5.4}" y="${sy-r-fz*2.2}" width="${fz*10.8}" height="${fz*1.7}" rx="${fz*.85}" fill="var(--you)"/>
+ <text x="${sx}" y="${sy-r-fz*1.05}" text-anchor="middle" style="font:700 ${fz}px Calibri,Carlito,sans-serif;fill:#fff">KyCAD, 1140 Garvin Pl</text></g>`;
+ svg.innerHTML=h;apply();
+}
+function apply(){
+ svg.querySelectorAll('.b').forEach(e=>{const k=e.dataset.k,isv=e.dataset.v==='1';
+  if(st.vac&&!isv){e.style.display='none';return}
+  if(k==='res'||k==='out'){e.style.display='';e.classList.toggle('ghost',!(st.res||isv));return}
+  e.style.display=(k==='com'?st.com:k==='ind'?st.ind:true)||(st.vac&&isv)?'':'none'});
+ const g=document.getElementById('gOz');if(g)g.style.display=st.oz?'':'none';const lg=document.getElementById('lg');if(lg)lg.style.display=st.oz?'':'none';
+}
+function figs(){
+ const inOz=D.B.filter(b=>b.tr),c=inOz.filter(b=>b.lu==='COMMERCIAL'),i=inOz.filter(b=>b.lu==='INDUSTRY');
+ document.getElementById('f1').textContent=fmt(c.length);document.getElementById('f2').textContent=fmt(i.length);
+ document.getElementById('f3').textContent=fmt(inOz.filter(b=>b.v).length);
+ document.getElementById('f4').textContent=fmt(Math.round([...c,...i].reduce((s,b)=>s+b.sf,0)/1000)*1000);
+}
+function rows(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const L=D.B.filter(b=>b.tr&&(b.lu==='COMMERCIAL'||b.lu==='INDUSTRY'||b.v)).filter(b=>!st.vac||b.v).filter(b=>!q||label(b).toLowerCase().includes(q)).sort((a,b)=>b.sf-a.sf);
+ document.getElementById('cnt').textContent=fmt(L.length)+' buildings';
+ const tag=b=>b.lu==='COMMERCIAL'?'<span class="tag" style="background:#ffb27a">Commercial</span>':b.lu==='INDUSTRY'?'<span class="tag" style="background:#a9e2ff">Industrial</span>':`<span class="tag" style="background:#dfe5ec">${esc(useName(b))}</span>`;
+ document.getElementById('rows').innerHTML=L.length?L.slice(0,shown).map(b=>`<tr data-id="${b.id}"><td>${esc(label(b))}${b.subj?' (KyCAD)':''}</td><td>${tag(b)}</td><td>${b.v?'<span class="vt">Vacant</span>':''}</td><td>${esc(tractName(b).replace(' (2018 and 2027)','').replace(' (2018 list only)',' *'))}</td><td class="n">${fmt(b.sf)}</td></tr>`).join(''):'<tr><td colspan="5">No buildings match.</td></tr>';
+ const m=document.getElementById('more');m.hidden=L.length<=shown;m.textContent=`Show ${fmt(Math.min(100,L.length-shown))} more`;
+}
+const setZ=(nz,keep=true)=>{const cx=(vp.scrollLeft+vp.clientWidth/2)/vp.scrollWidth,cy=(vp.scrollTop+vp.clientHeight/2)/vp.scrollHeight;z=Math.max(1,Math.min(cur==='v2'?6:3,nz));stage.style.setProperty('--z',z);vp.style.maxHeight=(z>1||innerWidth<700)?'':'none';
+ requestAnimationFrame(()=>{const fx=keep?cx:D.S[0]/D.W,fy=keep?cy:D.S[1]/D.H;vp.scrollLeft=fx*vp.scrollWidth-vp.clientWidth/2;vp.scrollTop=fy*vp.scrollHeight-vp.clientHeight/2;if(sel)place(sel)})};
+document.getElementById('zin').onclick=()=>setZ(z+(cur==='v2'?1:.5));document.getElementById('zout').onclick=()=>setZ(z-(cur==='v2'?1:.5));
+svg.addEventListener('click',e=>{const p=e.target.closest('.b');if(!p)return;const b=D.B.find(x=>String(x.id)===p.dataset.id);b&&show(b,false)});
+document.getElementById('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;const b=D.B.find(x=>String(x.id)===r.dataset.id);if(cur==='v2'&&z<3)setZ(3);setTimeout(()=>show(b,true),80);document.getElementById('plate').scrollIntoView({behavior:'smooth',block:'center'})});
+document.getElementById('q').addEventListener('input',()=>{shown=60;rows()});
+document.getElementById('more').onclick=()=>{shown+=100;rows()};
+const tog=(id,k)=>{const bt=document.getElementById(id);bt.onclick=()=>{st[k]=!st[k];bt.setAttribute('aria-pressed',st[k]);apply();if(k==='vac'){shown=60;rows()}}};
+tog('tCom','com');tog('tInd','ind');tog('tVac','vac');tog('tRes','res');tog('tOz','oz');
+addEventListener('resize',()=>sel&&place(sel));
+const cache={};
+async function load(id){
+ cur=id;sel=null;tip.style.display='none';call.style.display='none';
+ for(const k of['v1','v2'])document.getElementById(k).setAttribute('aria-selected',k===id);
+ const v=V[id];document.getElementById('ttl').textContent=v.ttl;document.getElementById('sub').textContent=v.sub;document.getElementById('credit').textContent=v.credit;
+ document.getElementById('tRes').hidden=id==='v2';
+ document.getElementById('rows').innerHTML='<tr><td colspan="5">Loading buildings...</td></tr>';
+ try{D=cache[id]||(cache[id]=await (await fetch(v.file)).json())}catch(e){document.getElementById('rows').innerHTML='<tr><td colspan="5">The building data did not load. Reload the page to try again.</td></tr>';return}
+ shown=60;draw();figs();rows();document.getElementById('lg').innerHTML=id==='v1'?'<i style="border-color:#ffe16b"></i>Opportunity Zone edge<br><span style="color:#9fb7d1">Dark area is outside the zone</span>':'<i style="border-color:#ffe16b"></i>2018 zone<br><i style="border-color:#3ddc84"></i>2027 zone<br><span style="color:#9fb7d1">Dark area is outside all zones</span>';z=1;stage.style.setProperty('--z',1);setZ(innerWidth<700?(id==='v2'?3:2):1,false);
+}
+document.getElementById('v1').onclick=()=>load('v1');document.getElementById('v2').onclick=()=>load('v2');
+load(location.hash==='#two-miles'?'v2':'v1');
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body></html>
